@@ -55,4 +55,4 @@ De oudere bestanden (v13–v19 en `scope_v20_deksel.stl`) mogen weg.
 - `stl/` – printklare bestanden: koker, onderdeel (met dek en elektronica) en klikdeksel
 - `bron/` – het volledige model in één stuk (v16), vóór het in koker en onderdeel gesplitst werd
 - `scripts/splits_koker_onderdeel.py` – splitst het volledige model in koker en onderdeel, met de zwaluwstaarten (Python, trimesh en manifold3d). De latere aanpassingen aan het onderdeel (v18–v20: knopvakje, ledring, aanslag XIAO, lipje) zijn direct op de STL gedaan en zitten nog niet in dit script.
-- `firmware/` – nog leeg: hier komt de code voor de XIAO ESP32S3
+- `firmware/` – PlatformIO-project voor de XIAO ESP32S3 (led, knop, deep sleep, BLE); zie firmware/README.md
