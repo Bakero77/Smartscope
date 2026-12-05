@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>SmartScope</title>
+<!--
+  SmartScope – bediening via Bluetooth (Web Bluetooth).
+  iPhone: open deze pagina in de app Bluefy (moet via https online staan).
+  Android / Windows: Chrome of Edge.
+  De UUID's hieronder moeten gelijk zijn aan die in smartscope_nrf52.ino.
+-->
+<style>
+ body{margin:0;background:#0b0e14;color:#ecf0f6;font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+ header{position:sticky;top:0;background:#0b0e14;padding:14px 16px 10px;border-bottom:1px solid #2c3442;display:flex;justify-content:space-between;align-items:flex-end}
+ h1{margin:0;font-style:italic;font-weight:800;font-size:26px}
+ .st{color:#8c98aa;font-size:13px;margin-top:4px}
+ .dotc{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff6e64;margin-right:5px}
+ .dotc.on{background:#34c759}
+ #batk{font-weight:700;font-size:14px;color:#5adc78}
+ .card{background:#181d27;border-radius:16px;margin:12px;padding:14px 16px}
+ h2{font-size:17px;margin:0 0 10px;display:flex;justify-content:space-between}
+ h2 span{font-weight:500;color:#8c98aa;font-size:14px}
+ .sw{display:flex;gap:9px;flex-wrap:wrap}.sw i{width:32px;height:32px;border-radius:50%;display:block;border:3px solid transparent}
+ .sw i.on{border-color:#fff}
+ label{display:flex;justify-content:space-between;color:#8c98aa;font-size:14px;margin:12px 0 4px}
+ label b{color:#ecf0f6}
+ input[type=range]{width:100%;accent-color:#409cff}
+ button{width:100%;border:0;border-radius:22px;padding:12px;font-size:15px;font-weight:600;background:#409cff;color:#fff;margin-top:8px}
+ button.g{background:#2c3442}
+ .row{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}
+ .ok{color:#5adc78}.grijs{color:#8c98aa}
+ #verbind{margin:12px;width:calc(100% - 24px)}
+ .uit{opacity:.4;pointer-events:none}
+ .big{font-size:34px;font-weight:800}.nok{color:#ff6e64}
+ .bar{position:relative;height:18px;border-radius:9px;background:#301a1e;margin:8px 0}
+ .zone{position:absolute;top:0;bottom:0;background:#1e5a32;border-radius:9px}
+ .dot{position:absolute;top:1px;width:16px;height:16px;border-radius:50%;background:#fff;margin-left:-8px}
+ .lr{display:flex;justify-content:space-between;color:#8c98aa;font-size:12px}
+ .rij{display:flex;align-items:center;justify-content:space-between;margin:8px 0;color:#8c98aa;font-size:14px}
+ .tg{width:50px;height:28px;border-radius:14px;background:#2c3442;position:relative}
+ .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+ .tg.on{background:#34c759}.tg.on::after{left:25px}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>SmartScope</h1><div class="st"><span class="dotc" id="dotc"></span><span id="stat">Niet verbonden</span></div></div>
+ <div id="batk"></div>
+</header>
+
+<button id="verbind" onclick="verbind()">Verbinden met de scope</button>
+<div class="st" style="margin:0 16px" id="tip">Druk eerst op het knopje van de scope, zodat hij wakker is.</div>
+
+<div class="card" id="vreemd" style="display:none;border:1px solid #ff6e64">
+ <h2>Niet jouw scope</h2>
+ <div class="st">Deze scope is gekoppeld aan een andere gsm. Is het wel jouw scope? Houd het knopje 5 seconden ingedrukt (de led knippert 3x blauw) en verbind daarna opnieuw.</div>
+ <button onclick="location.reload()">Opnieuw verbinden</button>
+</div>
+
+<div id="paneel" class="uit">
+ <div class="card"><h2>Mikpuntkleur <span id="mikn"></span></h2>
+  <div class="sw" id="mik"></div>
+  <label>Helderheid <b id="helv"></b></label><input id="hel" type="range" min="1" max="40">
+ </div>
+
+ <div class="card"><h2>Kanteling <span id="kst"></span></h2>
+  <div class="big" id="hoek">0.0°</div>
+  <div class="bar"><div class="zone" id="zone"></div><div class="dot" id="dot"></div></div>
+  <div class="lr"><span>L</span><span>R</span></div>
+  <div class="st" id="nulv"></div>
+  <button onclick="stuur('nul')">Nulpunt instellen op huidige stand</button>
+  <label>Speling <b id="spelv"></b></label><input id="spel" type="range" min="0.2" max="5" step="0.1">
+ </div>
+
+ <div class="card"><h2>Kleur bij afwijking</h2>
+  <div class="rij">Te ver links <div class="sw" id="li"></div></div>
+  <div class="rij">Te ver rechts <div class="sw" id="re"></div></div>
+  <div class="rij">Knipperen bij afwijking <div class="tg" id="kn" onclick="zetKn()"></div></div>
+ </div>
+
+ <div class="card" id="naamkaart"><h2>Naam van de scope</h2>
+  <div class="st">Zo vind je je eigen scope terug tussen andere. Max 20 tekens.</div>
+  <input id="naam" maxlength="20" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #2c3442;background:#0b0e14;color:#ecf0f6;font-size:15px">
+  <button onclick="zetNaam()">Naam bewaren</button>
+  <div class="st" id="naamtip" style="margin-top:6px"></div>
+ </div>
+
+ <div class="card"><h2>Lichtduur</h2>
+  <div class="st">Hoe lang de fiber oplicht na een druk op de knop. Elke druk telt deze tijd erbij op.</div>
+  <label>Duur <b id="duurv"></b></label><input id="duur" type="range" min="10" max="300" step="5">
+  <div class="row"><span id="lst" class="grijs">Licht uit</span><span id="rest"></span></div>
+  <button id="aanb" onclick="stuur('aan')">Licht aan</button>
+  <button class="g" onclick="stuur('uit')">Licht uit</button>
+  <div class="st" style="margin-top:8px">Wordt bewaard in de scope</div>
+ </div>
+</div>
+
+<script>
+const DIENST='5c0e0001-7a1b-4c3e-9d2f-5ca0be5c0e01';
+const LIVE  ='5c0e0002-7a1b-4c3e-9d2f-5ca0be5c0e01';
+const CMD   ='5c0e0003-7a1b-4c3e-9d2f-5ca0be5c0e01';
+const INST  ='5c0e0004-7a1b-4c3e-9d2f-5ca0be5c0e01';
+const AIM=['19FF3C','FF140F','FF6E00','FFDC0A','00F0FF','194BFF','9628FF','FFFFFF'];
+const DEV=['FF140F','FF6E00','194BFF','9628FF','FFFFFF'];
+const NAAM={'19FF3C':'Groen','FF140F':'Rood','FF6E00':'Oranje','FFDC0A':'Geel','00F0FF':'Cyaan','194BFF':'Blauw','9628FF':'Paars','FFFFFF':'Wit'};
+const $=id=>document.getElementById(id);
+let S={mik:'19FF3C',hel:8,duur:60,nul:0,spel:1,li:'FF140F',re:'194BFF',kn:0,naam:'',rest:0,bat:-1,afw:0,eig:1};
+// vaste sleutel van deze gsm (blijft bewaard in de browser)
+let SLEUTEL=localStorage.getItem('smartscope_sleutel');
+if(!SLEUTEL){SLEUTEL=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ localStorage.setItem('smartscope_sleutel',SLEUTEL);}
+let dev=null, chCmd=null, chInst=null, sliding=false;
+
+function sw(id,list,key){const el=$(id);el.innerHTML='';
+ list.forEach(c=>{const i=document.createElement('i');i.style.background='#'+c;if(S[key]==c)i.className='on';
+  i.onclick=()=>{S[key]=c;draw();stuur(key+'='+c)};el.appendChild(i)});}
+function draw(){
+ sw('mik',AIM,'mik');sw('li',DEV,'li');sw('re',DEV,'re');
+ $('mikn').textContent=NAAM[S.mik]||('#'+S.mik);
+ if(!sliding){$('hel').value=S.hel;$('duur').value=S.duur;$('spel').value=S.spel;}
+ $('helv').textContent=S.hel+' %'; $('duurv').textContent=S.duur+' s';
+ $('spelv').textContent='± '+(+S.spel).toFixed(1)+'°';
+ $('kn').classList.toggle('on',!!S.kn);
+ const a=S.afw, ok=Math.abs(a)<=S.spel;
+ $('hoek').textContent=(a>0?'+':'')+a.toFixed(1)+'°';
+ $('kst').textContent=ok?'waterpas':(a>0?'te ver links':'te ver rechts');$('kst').className=ok?'ok':'nok';
+ const X=v=>50-Math.max(-8,Math.min(8,v))/16*100;
+ $('zone').style.left=X(S.spel)+'%';$('zone').style.width=(X(-S.spel)-X(S.spel))+'%';$('dot').style.left=X(a)+'%';
+ $('nulv').textContent='nulpunt: '+(+S.nul).toFixed(1)+'° ten opzichte van de XIAO';
+ const aan=S.rest>0;
+ $('lst').textContent=aan?'Licht aan':'Licht uit'; $('lst').className=aan?'ok':'grijs';
+ $('rest').textContent=aan?('nog '+S.rest+' s'):'';
+ $('aanb').textContent=aan?('+ '+S.duur+' s'):'Licht aan';
+ $('batk').textContent=S.bat>=0?(S.bat+' %'):'';
+ $('batk').style.color=S.bat>=0&&S.bat<15?'#ff6e64':'#5adc78';
+}
+function status(t,on){$('stat').textContent=t;$('dotc').classList.toggle('on',!!on);
+ $('paneel').classList.toggle('uit',!on);$('verbind').style.display=on?'none':'';$('tip').style.display=on?'none':'';}
+
+const txt=dv=>new TextDecoder().decode(dv);
+function leesLive(dv){const p=txt(dv).split(',');if(p.length<3)return;
+ S.rest=+p[0];S.bat=+p[1];S.afw=+p[2];if(p.length>3)S.eig=+p[3];draw();toonEigenaar();}
+function toonEigenaar(){if(!chCmd)return;
+ $('vreemd').style.display=S.eig?'none':'';$('paneel').classList.toggle('uit',!S.eig);}
+async function leesInst(){if(!chInst)return;try{const p=txt(await chInst.readValue()).split(',');if(p.length<8)return;
+ Object.assign(S,{mik:p[0],hel:+p[1],duur:+p[2],nul:+p[3],spel:+p[4],li:p[5],re:p[6],kn:+p[7],naam:p[8]||''});
+ if(document.activeElement!==$('naam'))$('naam').value=S.naam;draw();}catch(e){console.log(e);}}
+
+async function verbind(){
+ if(!navigator.bluetooth){alert('Deze browser kan geen Bluetooth. Gebruik Bluefy (iPhone) of Chrome (Android/pc).');return;}
+ try{
+  status('Zoeken…');
+  dev=await navigator.bluetooth.requestDevice({filters:[{services:[DIENST]}]});
+  dev.addEventListener('gattserverdisconnected',()=>{chCmd=chInst=null;status('Niet verbonden (scope is uit?)');});
+  status('Verbinden…');
+  const srv=await dev.gatt.connect();
+  const d=await srv.getPrimaryService(DIENST);
+  chCmd=await d.getCharacteristic(CMD);
+  await chCmd.writeValue(new TextEncoder().encode('sleutel='+SLEUTEL));   // eerst: wie ben ik
+  chInst=await d.getCharacteristic(INST);
+  const live=await d.getCharacteristic(LIVE);
+  live.addEventListener('characteristicvaluechanged',e=>leesLive(e.target.value));
+  await live.startNotifications();
+  leesLive(await live.readValue());
+  await leesInst();
+  status('Verbonden · '+(S.naam||dev.name||'SmartScope'),true);
+  toonEigenaar();
+ }catch(e){status('Niet verbonden');console.log(e);}
+}
+
+let rij=Promise.resolve(), instTimer;   // schrijfacties na elkaar, anders weigert Bluetooth ze
+function stuur(t){if(!chCmd)return;
+ rij=rij.then(()=>chCmd.writeValue(new TextEncoder().encode(t))).catch(e=>console.log(e));
+ clearTimeout(instTimer);instTimer=setTimeout(()=>{rij=rij.then(leesInst);},400);}
+function zetNaam(){const n=$('naam').value.replace(/,/g,' ').trim().slice(0,20);if(!n)return;
+ S.naam=n;stuur('naam='+n);$('naamtip').textContent='Bewaard. De nieuwe naam is zichtbaar als de scope de volgende keer aangaat.';
+ $('stat').textContent='Verbonden · '+n;}
+function zetKn(){S.kn=S.kn?0:1;draw();stuur('kn='+S.kn);}
+
+function schuif(id,key){let tm;const el=$(id);
+ el.oninput=()=>{sliding=true;S[key]=+el.value;draw();clearTimeout(tm);tm=setTimeout(()=>stuur(key+'='+el.value),150);};
+ el.onchange=()=>{sliding=false;stuur(key+'='+el.value);};}
+schuif('hel','hel'); schuif('duur','duur'); schuif('spel','spel');
+draw();
+</script>
+</body>
+</html>
