@@ -1,6 +1,6 @@
 // ============================================================================
 //  Smartscope – verlichte fiber voor boogvizier
-//  Seeed XIAO ESP32S3 + 1x WS2812B + 1 drukknop + LiPo
+//  Seeed XIAO ESP32S3 + 1x WS2812B (SMD-printje of 5 mm-doorsteekled) + 1 drukknop + LiPo
 //
 //  Bediening knop:
 //    kort drukken      -> volgende helderheid
@@ -34,6 +34,10 @@
 // Bij lage helderheid (<= ~15 mA) kan een GPIO dat makkelijk leveren.
 #define PIN_LED_VOEDING D3
 
+// Kleurvolgorde van de led. SMD-WS2812B = NEO_GRB.
+// Bij 5 mm-WS2812B/PL9823 (doorsteek) is dat vaak NEO_RGB: geeft "rood" groen, wissel dan.
+#define LED_KLEURVOLGORDE NEO_GRB
+
 // Optioneel: batterijspanning via spanningsdeler 2x 220k (BAT+ -> 220k -> A4 -> 220k -> GND)
 // Zet op 0 als je geen spanningsdeler hebt gemonteerd.
 #define BATTERIJ_METEN  0
@@ -61,7 +65,7 @@ static const uint32_t DEBOUNCE_MS       = 30;
 #define UUID_AUTO_UIT   "a5e10003-5c0f-4c3e-9b8a-2f6d1f8e0001"
 
 // ---------------------------------------------------------------- toestand
-Adafruit_NeoPixel led(1, PIN_LED_DATA, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel led(1, PIN_LED_DATA, LED_KLEURVOLGORDE + NEO_KHZ800);
 Preferences prefs;
 
 uint8_t  helderheid = 10;
