@@ -41,7 +41,7 @@ using namespace Adafruit_LittleFS_Namespace;
 #define PIN_KNOP      D1   // knopje tussen D1 en GND (interne pull-up)
 #define PIN_LED_VDD   D3   // voeding (+) van het ledje, zodat het in rust echt uit is.
                            // Zet op -1 als de led rechtstreeks aan 3V3 hangt.
-#define PIN_LED_DIN   D4   // data-ingang (DIN) van het ledje
+#define PIN_LED_DIN   D10  // data-ingang (DIN) van het ledje
 #define BATTERIJ_METEN 1   // ingebouwde batterijmeting van de XIAO gebruiken (geen extra draden)
 #define FLASH_SLAPEN   1   // externe flash-chip ook laten slapen (scheelt ~15 µA in rust)
 
