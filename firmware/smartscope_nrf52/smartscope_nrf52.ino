@@ -39,7 +39,7 @@ using namespace Adafruit_LittleFS_Namespace;
 //  (op de nRF52840 mag elke pin D0..D10 gebruikt worden, ook voor het knopje)
 // =====================================================================
 #define PIN_KNOP      D1   // knopje tussen D1 en GND (interne pull-up)
-#define PIN_LED_VDD   D3   // voeding (+) van het ledje via D3: in rust echt stroomloos.
+#define PIN_LED_VDD   -1   // led aan 3V3: via een pin zakt de spanning tot ~2,4 V en dan werkt de data niet.
                            // Zet op -1 als de led rechtstreeks aan 3V3 hangt.
 #define PIN_LED_DIN   D10  // data-ingang (DIN) van het ledje
 #define BATTERIJ_METEN 1   // ingebouwde batterijmeting van de XIAO gebruiken (geen extra draden)
