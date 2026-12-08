@@ -41,7 +41,7 @@ using namespace Adafruit_LittleFS_Namespace;
 #define PIN_KNOP      D1   // knopje tussen D1 en GND (interne pull-up)
 #define PIN_LED_VDD   -1   // led aan 3V3: via een pin zakt de spanning tot ~2,4 V en dan werkt de data niet.
                            // Zet op -1 als de led rechtstreeks aan 3V3 hangt.
-#define PIN_LED_DIN   D10  // data-ingang (DIN) van het ledje
+#define PIN_LED_DIN   D3  // data-ingang (DIN) van het ledje
 #define BATTERIJ_METEN 1   // ingebouwde batterijmeting van de XIAO gebruiken (geen extra draden)
 #define FLASH_SLAPEN   1   // externe flash-chip ook laten slapen (scheelt ~15 µA in rust)
 
@@ -98,7 +98,7 @@ struct Instellingen {
   char sleutel[17];   // sleutel van de eigenaar-gsm, leeg = nog geen eigenaar
 };
 // standaard: groen, 8 %, 60 s, nulpunt 0°, speling ±1°, links rood, rechts blauw, niet knipperen
-Instellingen cfg = { 0x5C0E0003, 0x19FF3C, 8, 60, 0.0, 1.0, 0xFF140F, 0x194BFF, 0, "", "" };
+Instellingen cfg = { 0x5C0E0003, 0x19FF3C, 40, 60, 0.0, 1.0, 0xFF140F, 0x194BFF, 0, "", "" };
 char standaardNaam[20];   // SmartScope-XXXX, uit het unieke chipnummer
 const char* CFG_BESTAND = "/smartscope.cfg";
 
